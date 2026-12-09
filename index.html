@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meter Book</title>
+<meta name="theme-color" content="#0f3d31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meter Book">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: one-column phone app. Balance hero on top, entry sheet, then month-grouped history. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --fg:#14201b; --muted:#5d6b64; --line:#dfe5e2;
+  --accent:#0f6e56; --accent-fg:#ffffff; --good:#117a4d; --good-bg:#dff3e8; --bad:#b3261e; --bad-bg:#fbe4e1;
+  --hero:#0f3d31; --hero-fg:#eaf5f0; --hero-muted:#9cc3b5;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1512; --surface:#16201c; --fg:#e7efeb; --muted:#92a39b; --line:#26332d;
+  --accent:#3fc29b; --accent-fg:#06241b; --good:#58d49c; --good-bg:#15382b; --bad:#ff8a80; --bad-bg:#3d1f1c;
+  --hero:#123a2f; --hero-fg:#eaf5f0; --hero-muted:#8fb9aa; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1512; --surface:#16201c; --fg:#e7efeb; --muted:#92a39b; --line:#26332d;
+  --accent:#3fc29b; --accent-fg:#06241b; --good:#58d49c; --good-bg:#15382b; --bad:#ff8a80; --bad-bg:#3d1f1c;
+  --hero:#123a2f; --hero-fg:#eaf5f0; --hero-muted:#8fb9aa; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5;
+  padding-block:0 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:0 0 24px 24px;
+  margin:calc(-1*env(safe-area-inset-top,0px)) calc(-1*max(16px,env(safe-area-inset-left,0px))) 0 calc(-1*max(16px,env(safe-area-inset-right,0px)));
+  padding:calc(env(safe-area-inset-top,0px) + 20px) max(20px,env(safe-area-inset-right,0px)) 22px max(20px,env(safe-area-inset-left,0px))}
+.hero .inner{max-width:560px;margin:0 auto}
+.hero small{color:var(--hero-muted);font-size:14px}
+.hero h1{margin:0;font-size:15px;font-weight:500;color:var(--hero-muted)}
+.bal{font-size:56px;font-weight:800;line-height:1.1;margin:4px 0 2px}
+.bal.neg{color:#ffb4ab}
+.unit{font-size:16px;font-weight:500;color:var(--hero-muted);margin-inline-start:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-size:19px;font-weight:700}
+.stat span{font-size:13px;color:var(--hero-muted)}
+h2{font-size:15px;font-weight:700;margin:26px 2px 10px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px;font-weight:500}
+input{width:100%;font:inherit;font-size:18px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}
+input[type=number]{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;font-size:14px}
+.preview div{background:var(--bg);border-radius:10px;padding:8px 10px;min-width:0}
+.preview b{display:block;font-size:17px}
+.preview span{color:var(--muted);font-size:12.5px}
+.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:14px;padding:13px 16px;cursor:pointer;background:var(--accent);color:var(--accent-fg);width:100%;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);margin-top:8px}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line);margin-top:8px}
+.btn[disabled]{opacity:.45}
+.msg{font-size:14px;margin-top:10px;min-height:1.4em}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--good)}
+.month{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 8px;font-weight:700}
+.month span{color:var(--muted);font-size:14px;font-weight:500}
+.entry{display:block;width:100%;text-align:inherit;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.entry .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.entry .date{font-weight:700}
+.pill{font-weight:700;font-size:14px;padding:3px 10px;border-radius:99px}
+.pill.pos{background:var(--good-bg);color:var(--good)} .pill.neg{background:var(--bad-bg);color:var(--bad)}
+.entry .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14px;color:var(--muted)}
+.empty{text-align:center;padding:28px 16px;color:var(--muted)}
+.empty p{margin:0 0 6px}
+.opening{font-size:14px;color:var(--muted);text-align:center;margin-top:14px}
+.opening button{font:inherit;color:var(--accent);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px}
+.sheetbar{display:none}
+.backup{display:flex;gap:10px}.backup .btn{margin-top:12px}
+.note{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center}
+</style>
+
+</head>
+<body>
+<div class="hero"><div class="inner">
+  <h1>Current balance</h1>
+  <div class="bal"><span class="num" id="bal">0</span><span class="unit">kWh</span></div>
+  <small id="balsub"></small>
+  <div class="stats">
+    <div class="stat"><span>Month usage</span><b class="num" id="sCons">0</b></div>
+    <div class="stat"><span>Month production</span><b class="num" id="sProd">0</b></div>
+    <div class="stat"><span>Month result</span><b class="num" id="sRes">0</b></div>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <h2 id="formTitle">New reading</h2>
+  <form class="card" id="form" autocomplete="off">
+    <div style="margin-bottom:12px">
+      <label for="fDate">Date</label>
+      <input id="fDate" type="date" required>
+    </div>
+    <div class="row2">
+      <div><label for="fCo">Grid (180)</label><input id="fCo" type="number" inputmode="numeric" step="any" required></div>
+      <div><label for="fPr">Production (280)</label><input id="fPr" type="number" inputmode="numeric" step="any" required></div>
+    </div>
+    <div class="preview" id="preview" hidden>
+      <div><span>Usage</span><b class="num" id="pCons">0</b></div>
+      <div><span>Production</span><b class="num" id="pProd">0</b></div>
+      <div><span>Result</span><b class="num" id="pRes">0</b></div>
+    </div>
+    <button class="btn" id="save" type="submit">Save reading</button>
+    <button class="btn ghost" id="cancel" type="button" hidden>Cancel edit</button>
+    <button class="btn danger" id="del" type="button" hidden>Delete this reading</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <h2>History</h2>
+  <div id="list"></div>
+  <div class="opening" id="openingBar"></div>
+  <div class="note" id="storeNote"></div>
+  <div class="backup"><button class="btn ghost" id="exp" type="button">Export backup</button><button class="btn ghost" id="imp" type="button">Import backup</button><input id="impFile" type="file" accept=".json,application/json" hidden></div>
+  <div class="msg" id="bmsg" role="status" style="text-align:center"></div>
+</main>
+
+<script>
+document.documentElement.lang='en';document.documentElement.dir='ltr';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SHEET_DATA={opening:{co:36354,pr:34953},rows:[
+ ['2026-03-07',36422,35004],['2026-03-13',36502,35099],['2026-04-01',36781,35297],['2026-04-29',37075,35706],['2026-05-05',37140,35828]]};
+const $=id=>document.getElementById(id);
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
+const sgn=n=>(n>0?'+':'')+fmt(n);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return d+' '+MONTHS[m-1]+' '+y};
+
+/* ---------- storage: private db when available, else this browser ---------- */
+let data={opening:null,rows:{}};   // rows: id(date) -> {co,pr}
+let store=null, storeKind='local', loaded=false;
+const LS='meterbook.v1';
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)data=j}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}}
+function fallback(){
+  if(loaded&&storeKind==='cloud')return;
+  storeKind='local';lsLoad();
+  store={async put(k,v){if(k==='_opening')data.opening=v;else data.rows[k]=v;lsSave();render()},
+         async del(k){delete data.rows[k];lsSave();render()}};
+  loaded=true;render();
+}
+
+/* ---------- the sheet's logic ---------- */
+function compute(d){
+  const open=d.opening; if(!open)return [];
+  const ids=Object.keys(d.rows).sort();
+  let pc=open.co,pp=open.pr,prevBal=null,prevMonth=null;
+  return ids.map(id=>{
+    const r=d.rows[id],cons=r.co-pc,prod=r.pr-pp,res=prod-cons,month=+id.slice(5,7);
+    let bal;
+    if(prevBal===null||month===prevMonth)bal=res+(prevBal===null?0:prevBal);
+    else bal=prevBal<0?res:res+prevBal;   // a negative balance does not carry into a new month
+    pc=r.co;pp=r.pr;prevBal=bal;prevMonth=month;
+    return {id,co:r.co,pr:r.pr,cons,prod,res,bal,month,year:+id.slice(0,4)};
+  });
+}
+
+/* ---------- render ---------- */
+let editing=null;
+function render(){
+  const list=$('list'),rows=compute(data);
+  list.textContent='';
+  $('storeNote').textContent=loaded?'Data is saved on this device only. Use Export backup to keep a copy.':'';
+  if(!loaded){list.innerHTML='<div class="empty">Loading…</div>';return}
+  const last=rows[rows.length-1];
+  $('bal').textContent=last?fmt(last.bal):'0';
+  $('bal').parentElement.classList.toggle('neg',!!last&&last.bal<0);
+  $('balsub').textContent=last?'As of '+fmtDate(last.id):'';
+  if(last){
+    const m=rows.filter(r=>r.month===last.month&&r.year===last.year);
+    const c=m.reduce((a,r)=>a+r.cons,0),p=m.reduce((a,r)=>a+r.prod,0);
+    $('sCons').textContent=fmt(c);$('sProd').textContent=fmt(p);$('sRes').textContent=sgn(p-c);
+  }else{['sCons','sProd'].forEach(i=>$(i).textContent='0');$('sRes').textContent='0'}
+
+  if(!data.opening){
+    list.innerHTML='<div class="card empty"><p><b>Start with your opening readings</b></p><p>Enter the current readings of both meters as the starting point, or load the data from your spreadsheet.</p></div>';
+    const wrap=document.createElement('div');
+    wrap.innerHTML='<div class="row2" style="margin-top:12px"><div><label for="oCo">Opening: Grid (180)</label><input id="oCo" type="number" inputmode="numeric"></div><div><label for="oPr">Opening: Production (280)</label><input id="oPr" type="number" inputmode="numeric"></div></div><button class="btn" id="oSave" type="button">Save starting point</button><button class="btn ghost" id="oSheet" type="button">Load spreadsheet data (5 readings)</button>';
+    list.firstChild.appendChild(wrap);
+    $('oSave').onclick=async()=>{const co=parseFloat($('oCo').value),pr=parseFloat($('oPr').value);if(isNaN(co)||isNaN(pr))return;await store.put('_opening',{co,pr})};
+    $('oSheet').onclick=loadSheet;
+    $('openingBar').textContent='';
+    updatePreview();return;
+  }
+  if(!rows.length){list.innerHTML='<div class="card empty"><p>No readings yet</p><p>Add your first reading using the form above.</p></div>'}
+  let cur=null,head=null,tot=0;
+  [...rows].reverse().forEach(r=>{
+    const key=r.year+'-'+r.month;
+    if(key!==cur){cur=key;head=document.createElement('div');head.className='month';list.appendChild(head);
+      const mr=rows.filter(x=>x.year===r.year&&x.month===r.month);
+      const res=mr.reduce((a,x)=>a+x.res,0);
+      head.innerHTML='<div></div><span></span>';
+      head.firstChild.textContent=MONTHS[r.month-1]+' '+r.year;
+      head.lastChild.textContent='Month result '+sgn(res);}
+    const b=document.createElement('button');b.type='button';b.className='entry';
+    b.innerHTML='<div class="top"><span class="date"></span><span class="pill"></span></div><div class="meta"><span>Usage <b class="num c"></b></span><span>Production <b class="num p"></b></span><span>Result <b class="num r"></b></span></div>';
+    b.querySelector('.date').textContent=fmtDate(r.id);
+    const pill=b.querySelector('.pill');pill.textContent='Balance '+fmt(r.bal);pill.classList.add(r.bal<0?'neg':'pos');
+    b.querySelector('.c').textContent=fmt(r.cons);b.querySelector('.p').textContent=fmt(r.prod);b.querySelector('.r').textContent=sgn(r.res);
+    b.onclick=()=>startEdit(r.id);
+    list.appendChild(b);
+  });
+  $('openingBar').innerHTML='Starting point: grid <span class="num">'+fmt(data.opening.co)+'</span> · production <span class="num">'+fmt(data.opening.pr)+'</span> <button type="button" id="editOpen">Edit</button>';
+  $('editOpen').onclick=async()=>{
+    $('openingBar').innerHTML='<div class="row2"><input id="oCo" type="number" inputmode="numeric" aria-label="Grid (180)"><input id="oPr" type="number" inputmode="numeric" aria-label="Production (280)"></div><button class="btn ghost" id="oSave" type="button">Save</button>';
+    $('oCo').value=data.opening.co;$('oPr').value=data.opening.pr;
+    $('oSave').onclick=async()=>{const co=parseFloat($('oCo').value),pr=parseFloat($('oPr').value);if(isNaN(co)||isNaN(pr))return;await store.put('_opening',{co,pr})};
+  };
+  updatePreview();
+}
+async function loadSheet(){
+  await store.put('_opening',SHEET_DATA.opening);
+  for(const [d,co,pr] of SHEET_DATA.rows)await store.put(d,{co,pr});
+}
+
+/* ---------- form ---------- */
+function updatePreview(){
+  const co=parseFloat($('fCo').value),pr=parseFloat($('fPr').value),d=$('fDate').value;
+  const pv=$('preview');
+  if(!data.opening||isNaN(co)||isNaN(pr)||!d){pv.hidden=true;return}
+  const tmp={opening:data.opening,rows:{...data.rows}};
+  if(editing&&editing!==d)delete tmp.rows[editing];
+  tmp.rows[d]={co,pr};
+  const r=compute(tmp).find(x=>x.id===d);if(!r){pv.hidden=true;return}
+  pv.hidden=false;$('pCons').textContent=fmt(r.cons);$('pProd').textContent=fmt(r.prod);$('pRes').textContent=sgn(r.res);
+  const warn=(r.cons<0||r.prod<0);
+  setMsg(warn?'This reading is lower than the previous one. Check the number.':'',warn?'err':'');
+}
+function setMsg(t,k){const m=$('msg');m.textContent=t;m.className='msg '+(k||'')}
+function resetForm(){
+  editing=null;$('formTitle').textContent='New reading';$('fDate').value=today();$('fCo').value='';$('fPr').value='';
+  $('cancel').hidden=true;$('del').hidden=true;$('save').textContent='Save reading';$('preview').hidden=true;
+}
+function startEdit(id){
+  editing=id;const r=data.rows[id];$('formTitle').textContent='Edit reading';
+  $('fDate').value=id;$('fCo').value=r.co;$('fPr').value=r.pr;
+  $('cancel').hidden=false;$('del').hidden=false;$('save').textContent='Save changes';
+  setMsg('');updatePreview();$('form').scrollIntoView({behavior:'smooth',block:'center'});
+}
+['fDate','fCo','fPr'].forEach(i=>$(i).addEventListener('input',updatePreview));
+$('cancel').onclick=()=>{resetForm();setMsg('')};
+let delArmed=false;
+$('del').onclick=async()=>{
+  if(!delArmed){delArmed=true;$('del').textContent='Tap again to confirm';setTimeout(()=>{delArmed=false;$('del').textContent='Delete this reading'},3000);return}
+  delArmed=false;$('del').textContent='Delete this reading';
+  try{await store.del(editing);resetForm();setMsg('Deleted','ok')}catch(e){setMsg('Could not delete','err')}
+};
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!data.opening){setMsg('Add the starting point first','err');return}
+  const d=$('fDate').value,co=parseFloat($('fCo').value),pr=parseFloat($('fPr').value);
+  if(!d||isNaN(co)||isNaN(pr))return;
+  if(!editing&&data.rows[d]&&!confirmOverwrite(d))return;
+  try{
+    if(editing&&editing!==d)await store.del(editing);
+    await store.put(d,{co,pr});
+    resetForm();setMsg('Saved','ok');
+  }catch(err){setMsg('Could not save, please try again','err')}
+});
+let owArmed=null;
+function confirmOverwrite(d){
+  if(owArmed===d){owArmed=null;return true}
+  owArmed=d;setMsg('A reading with this date exists. Tap Save again to replace it.','err');return false;
+}
+
+/* ---------- backup ---------- */
+function bmsg(t,k){const m=$('bmsg');m.textContent=t;m.className='msg '+(k||'')}
+$('exp').onclick=()=>{
+  try{
+    const blob=new Blob([JSON.stringify({app:'meter-book',version:1,data},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meter-book-'+today()+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    bmsg('Backup file created','ok');
+  }catch(e){bmsg('Could not create the backup','err')}
+};
+$('imp').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());const d=j&&j.data;
+    const ok=d&&d.opening&&typeof d.opening.co==='number'&&typeof d.opening.pr==='number'&&d.rows&&Object.values(d.rows).every(r=>typeof r.co==='number'&&typeof r.pr==='number')&&Object.keys(d.rows).every(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
+    if(!ok)throw 0;
+    data={opening:d.opening,rows:d.rows};lsSave();render();resetForm();bmsg('Backup imported ('+Object.keys(d.rows).length+' readings)','ok');
+  }catch(err){bmsg('That file is not a valid backup','err')}
+};
+resetForm();render();fallback();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+</script>
+
+</body>
+</html>
